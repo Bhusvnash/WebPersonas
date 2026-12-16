@@ -1,0 +1,189 @@
+@model List<PersonaModel>
+
+@{
+    ViewData["Title"] = "Listado de Personas";
+    var queryId = Context.Request.Query["id"].ToString();
+}
+
+@* 
+    Explicacion de Tag Helpers asp- utilizados en esta vista:
+    1. asp-action: Indica el nombre de la accion en el controlador que gestionara la solicitud generada por el enlace o formulario.
+       Ejemplos en esta vista:
+       - asp-action="Index": Dirige la peticion de busqueda o reseteo al listado general.
+       - asp-action="Crear": Redirige al formulario o procesa el POST para insertar un registro.
+       - asp-action="Editar": Redirige al formulario de edicion para el registro seleccionado.
+       - asp-action="Delete": Ejecuta la eliminacion del registro indicado mediante POST.
+    2. asp-controller: Define el nombre del controlador destino (en este caso PersonaController).
+       Si se omite dentro de vistas del mismo controlador, ASP.NET Core asume el controlador actual por convencion.
+    3. asp-route-id: Pasa un valor de parametro de ruta con clave "id" en la URL generada (por ejemplo: /Persona/Editar/5 o /Persona/Editar?id=5).
+       Esto permite al metodo de accion en C# recibir el parametro long id correspondiente al elemento seleccionado.
+*@
+
+<div class="apple-toolbar">
+    <div>
+        <h1 class="apple-display">Personas</h1>
+        <p class="apple-subtitle mt-1">
+            @(Model?.Count ?? 0) @(Model?.Count == 1 ? "registro" : "registros")
+            @if (!string.IsNullOrEmpty(queryId))
+            {
+                <span>&middot; filtrado por ID @queryId</span>
+            }
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @* 
+            asp-action="Index": Genera la peticion GET hacia la accion Index del PersonaController
+            enviando el valor del input "id" como parametro en la query string.
+        *@
+        <form asp-action="Index" method="get" class="apple-search-form">
+            <div class="apple-search-pill">
+                <input type="number" id="inputId" name="id" placeholder="Buscar por ID..." value="@queryId" aria-label="Buscar por ID" />
+                <button class="apple-btn apple-btn-sm apple-btn-secondary" type="submit" id="btnBuscar">Buscar</button>
+            </div>
+            @if (!string.IsNullOrEmpty(queryId))
+            {
+                @* 
+                    asp-action="Index": Enlace para limpiar el filtro de busqueda y volver a cargar todos los registros.
+                *@
+                <a asp-action="Index" class="apple-btn apple-btn-sm apple-btn-danger-tinted">Limpiar</a>
+            }
+        </form>
+
+        @* 
+            asp-action="Crear": Enlace directo hacia la vista completa Views/Persona/Crear.cshtml.
+        *@
+        <a asp-action="Crear" class="apple-btn apple-btn-secondary">Nueva página</a>
+
+        <button type="button" class="apple-btn apple-btn-primary" data-sheet-open="modalPersona">
+            Agregar persona
+        </button>
+    </div>
+</div>
+
+<div class="apple-card">
+    <div class="apple-table-wrap">
+        <table class="apple-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaPersonas">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td><span class="apple-id-badge">#@p.Id</span></td>
+                            <td class="fw-medium">@p.Nombre</td>
+                            <td class="text-secondary">@(string.IsNullOrWhiteSpace(p.Telefono) ? "Sin teléfono" : p.Telefono)</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    @* 
+                                        asp-action="Editar": Apunta al metodo de accion Editar.
+                                        asp-route-id="@p.Id": Agrega el ID de la persona en la ruta URL para que el controlador lo reciba.
+                                    *@
+                                    <a asp-action="Editar" asp-route-id="@p.Id" class="apple-btn apple-btn-sm apple-btn-tinted">Editar</a>
+
+                                    @* 
+                                        asp-action="Delete": Envia por POST al metodo de accion Delete (incluye token anti-forgery automaticamente).
+                                        asp-route-id="@p.Id": Envia el identificador del registro a eliminar como parametro de ruta.
+                                    *@
+                                    <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm-delete data-confirm-name="@(p.Nombre ?? $"ID {p.Id}")">
+                                        <button type="submit" class="apple-btn apple-btn-sm apple-btn-danger-tinted">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="apple-empty-state">
+                            <p class="apple-title mb-1" style="font-size: 1.0625rem;">Sin resultados</p>
+                            <p class="apple-subtitle mb-3">
+                                @if (!string.IsNullOrEmpty(queryId))
+                                {
+                                    <span>No existe una persona con el ID @queryId.</span>
+                                }
+                                else
+                                {
+                                    <span>Todavía no hay personas registradas.</span>
+                                }
+                            </p>
+                            @if (!string.IsNullOrEmpty(queryId))
+                            {
+                                <a asp-action="Index" class="apple-btn apple-btn-sm apple-btn-secondary">Ver todos</a>
+                            }
+                            else
+                            {
+                                <button type="button" class="apple-btn apple-btn-sm apple-btn-primary" data-sheet-open="modalPersona">Agregar primera persona</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Sheets {
+    <!-- Sheet fluido: Agregar Persona -->
+    <div class="apple-sheet-backdrop" id="modalPersona" role="dialog" aria-modal="true" aria-labelledby="modalPersonaLabel" aria-hidden="true">
+        <div class="apple-sheet">
+            <div class="apple-sheet-grabber-wrap" aria-hidden="true">
+                <span class="apple-sheet-grabber"></span>
+            </div>
+            @* 
+                asp-action="Crear": Envia los datos del formulario modal por POST a la accion Crear del controlador.
+            *@
+            <form asp-action="Crear" method="post">
+                <div class="apple-sheet-header">
+                    <h2 class="apple-title" id="modalPersonaLabel">Agregar persona</h2>
+                    <button type="button" class="apple-sheet-close" data-sheet-close aria-label="Cerrar">&times;</button>
+                </div>
+                <div class="apple-sheet-body">
+                    <div class="mb-3">
+                        <label for="nuevoNombre" class="apple-label">Nombre</label>
+                        <input type="text" class="apple-input" id="nuevoNombre" name="Nombre" placeholder="Nombre completo" data-sheet-autofocus required />
+                    </div>
+                    <div>
+                        <label for="nuevoTelefono" class="apple-label">Teléfono</label>
+                        <input type="text" class="apple-input" id="nuevoTelefono" name="Telefono" placeholder="Número de teléfono" />
+                    </div>
+                </div>
+                <div class="apple-sheet-footer">
+                    <button type="button" class="apple-btn apple-btn-secondary" data-sheet-close>Cancelar</button>
+                    <button type="submit" class="apple-btn apple-btn-primary">Guardar persona</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sheet fluido: Confirmar Eliminación -->
+    <div class="apple-sheet-backdrop" id="modalConfirmDelete" role="alertdialog" aria-modal="true" aria-labelledby="modalConfirmDeleteLabel" aria-hidden="true">
+        <div class="apple-sheet apple-sheet-sm">
+            <div class="apple-sheet-grabber-wrap" aria-hidden="true">
+                <span class="apple-sheet-grabber"></span>
+            </div>
+            <div class="apple-sheet-header">
+                <h2 class="apple-title" id="modalConfirmDeleteLabel">Eliminar registro</h2>
+                <button type="button" class="apple-sheet-close" data-sheet-close aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="apple-sheet-body">
+                <p class="apple-subtitle mb-0">
+                    ¿Deseas eliminar a <strong id="deleteConfirmTargetName" class="text-dark">este registro</strong>? Esta acción no se puede deshacer.
+                </p>
+            </div>
+            <div class="apple-sheet-footer">
+                <button type="button" class="apple-btn apple-btn-secondary" data-sheet-close>Cancelar</button>
+                <button type="button" class="apple-btn apple-btn-danger" id="btnConfirmDeleteSubmit" data-sheet-autofocus>Eliminar</button>
+            </div>
+        </div>
+    </div>
+}

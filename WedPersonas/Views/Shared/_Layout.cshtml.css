@@ -1,0 +1,101 @@
+﻿.apple-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.apple-nav {
+  background: var(--apple-chrome);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.apple-header.is-scrolled .apple-nav {
+  border-bottom-color: var(--apple-separator);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+/* Gradiente suave bajo la barra al hacer scroll en lugar de un corte duro */
+.apple-scroll-edge {
+  height: 10px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to bottom, rgba(242, 242, 247, 0.7), rgba(242, 242, 247, 0));
+  transition: opacity 180ms ease;
+}
+
+.apple-header.is-scrolled .apple-scroll-edge {
+  opacity: 1;
+}
+
+.apple-brand {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--apple-text);
+  text-decoration: none;
+}
+
+.apple-brand:hover {
+  color: var(--apple-text);
+}
+
+.apple-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.425rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--apple-text-secondary);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease, transform 95ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.apple-nav-link:hover {
+  color: var(--apple-text);
+  background: var(--apple-fill);
+}
+
+.apple-nav-link:active,
+.apple-nav-link.is-pressed {
+  transform: scale(0.965);
+}
+
+.apple-nav-link.is-active {
+  color: var(--apple-text);
+  background: var(--apple-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.apple-main {
+  flex: 1 0 auto;
+  padding-top: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+.apple-footer {
+  border-top: 1px solid var(--apple-separator);
+  padding: 1.125rem 0;
+  font-size: 0.8125rem;
+  color: var(--apple-text-secondary);
+}
+
+.apple-footer a {
+  color: var(--apple-text-secondary);
+  text-decoration: none;
+}
+
+.apple-footer a:hover {
+  color: var(--apple-accent-text);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-nav-link:active,
+  .apple-nav-link.is-pressed {
+    transform: none;
+  }
+}

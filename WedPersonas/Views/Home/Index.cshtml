@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="d-flex justify-content-center align-items-center py-4 py-md-5">
+    <div class="apple-card w-100" style="max-width: 410px;">
+        <div class="apple-card-body p-4">
+            <div class="mb-4">
+                <h1 class="apple-display mb-1" style="font-size: 1.75rem;">Iniciar sesión</h1>
+                <p class="apple-subtitle">Accede para gestionar el directorio de personas.</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="apple-alert apple-alert-danger mb-3" role="alert">
+                    @ViewBag.Error
+                </div>
+            }
+
+            <form action="/Home/Login" method="post">
+                <div class="mb-3">
+                    <label for="correo" class="apple-label">Correo electrónico</label>
+                    <input type="text" class="apple-input" id="correo" name="correo" placeholder="ejemplo@correo.com" value="@ViewBag.Correo" autocomplete="username" required />
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="apple-label">Contraseña</label>
+                    <input type="password" class="apple-input" id="password" name="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+                </div>
+                <button type="submit" class="apple-btn apple-btn-primary w-100">Continuar</button>
+            </form>
+        </div>
+    </div>
+</div>

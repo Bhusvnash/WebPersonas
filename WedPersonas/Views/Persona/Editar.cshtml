@@ -1,0 +1,66 @@
+@model PersonaModel
+
+@{
+    ViewData["Title"] = "Editar Persona";
+}
+
+@* 
+    Explicacion de Tag Helpers asp- utilizados en esta vista:
+    1. asp-controller: Indica el controlador de destino de la peticion HTTP (en este caso PersonaController).
+    2. asp-action: Indica la accion o metodo del controlador que recibira la peticion (por ejemplo Editar o Index).
+    3. asp-for: Vincula un elemento de formulario (como <input> o <label>) con una propiedad del objeto PersonaModel.
+       Extrae el valor actual de la propiedad del modelo recibido y lo asigna al atributo value del input,
+       ademas de asignar los atributos name e id para asegurar el enlace de datos (Model Binding) al enviar el formulario.
+    4. asp-validation-for: Muestra mensajes de validacion asociados a la propiedad del modelo en caso de error.
+*@
+
+<div class="mx-auto py-2" style="max-width: 520px;">
+    <div class="apple-card">
+        <div class="apple-card-header">
+            <div>
+                <h1 class="apple-title">Editar persona</h1>
+                <p class="apple-caption mt-1 mb-0">Actualiza la información del registro #@Model.Id.</p>
+            </div>
+        </div>
+        <div class="apple-card-body">
+            @* 
+                asp-action="Editar": Especifica que el formulario sera enviado por POST a la accion Editar del PersonaController.
+            *@
+            <form asp-action="Editar" asp-controller="Persona" method="post">
+                @* 
+                    asp-for="Id": Campo oculto esencial para mantener el identificador unico del registro.
+                    Permite que al enviar el formulario POST, el controlador sepa exactamente cual registro actualizar en la base de datos.
+                *@
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="apple-label">Nombre completo</label>
+                    @* 
+                        asp-for="Nombre": Enlaza el input con la propiedad Nombre. 
+                        Renderiza automaticamente value="@Model.Nombre", name="Nombre" e id="Nombre".
+                    *@
+                    <input asp-for="Nombre" class="apple-input" placeholder="Ingrese el nombre completo" required />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Telefono" class="apple-label">Teléfono</label>
+                    @* 
+                        asp-for="Telefono": Enlaza el input con la propiedad Telefono.
+                        Renderiza de forma automatica value="@Model.Telefono", name="Telefono" e id="Telefono".
+                    *@
+                    <input asp-for="Telefono" class="apple-input" placeholder="Ingrese el número de teléfono" />
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center gap-2 pt-2">
+                    @* 
+                        asp-action="Index": Genera un enlace de navegacion seguro hacia la lista principal sin persistir cambios.
+                    *@
+                    <a asp-action="Index" class="apple-btn apple-btn-secondary">Cancelar</a>
+                    <button type="submit" class="apple-btn apple-btn-primary">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

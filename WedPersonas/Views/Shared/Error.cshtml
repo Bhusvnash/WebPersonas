@@ -1,0 +1,26 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="mx-auto" style="max-width: 680px;">
+    <div class="apple-card">
+        <div class="apple-card-header">
+            <h1 class="apple-title" style="color: var(--apple-danger-text);">Ocurrió un error</h1>
+        </div>
+        <div class="apple-card-body">
+            <p class="apple-subtitle mb-3">No se pudo completar la solicitud actual.</p>
+
+            @if (Model.ShowRequestId)
+            {
+                <p class="apple-caption mb-3">
+                    <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                </p>
+            }
+
+            <div class="apple-alert apple-alert-danger">
+                <strong>Modo de desarrollo:</strong> Habilita la variable de entorno <code>ASPNETCORE_ENVIRONMENT=Development</code> solo en entornos locales para ver detalles técnicos del error.
+            </div>
+        </div>
+    </div>
+</div>

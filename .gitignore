@@ -1,0 +1,29 @@
+# Variables de entorno locales (no versionar secretos)
+.env
+.env.*
+!.env.example
+
+# Visual Studio / Rider / IDE
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.idea/
+
+# Artefactos de compilacion y publicacion .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publishell/
+*.nupkg
+*.snupkg
+*.Publish.xml
+*.pubxml.user
+
+# Logs y archivos temporales
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
